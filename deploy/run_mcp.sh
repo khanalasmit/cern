@@ -26,8 +26,10 @@ if ! "$PYTHON_BIN" -c 'import sys; raise SystemExit(sys.version_info < (3, 10))'
     exit 1
 fi
 
-# Source exactly one release, then invoke the project interpreter explicitly.
-# This prevents TDAQ's PATH changes from selecting the wrong openai package.
+# TDAQ setup scripts may read intentionally unset variables such as CMTCONFIG.
+# Source the release without nounset, then restore strict checks for our code.
+set +u
 source "$TDAQ_SETUP_SCRIPT"
+set -u
 export OKS_REPO_ROOT="$PROJECT_ROOT"
 exec "$PYTHON_BIN" -m oksquery_translator.mcp_server
